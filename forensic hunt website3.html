@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forensic Hunt: Password Crackdown</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-glow: #00e676;
+            --secondary-glow: #00ffff;
+            --background: #0d1117;
+            --surface: rgba(22, 27, 34, 0.85);
+            --border: #30363d;
+        }
+
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background-color: var(--background);
+            color: var(--primary-glow);
+            text-shadow: 0 0 5px var(--primary-glow);
+            background-image: radial-gradient(rgba(0, 230, 118, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .cyber-console {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0, 230, 118, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: relative;
+        }
+        
+        .console-header {
+            background-color: rgba(48, 54, 61, 0.5);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .console-title {
+            font-family: 'VT323', monospace;
+            color: var(--secondary-glow);
+            text-shadow: 0 0 5px var(--secondary-glow);
+        }
+        
+        .console-body {
+            height: 450px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-glow) transparent;
+        }
+        .console-body::-webkit-scrollbar { width: 6px; }
+        .console-body::-webkit-scrollbar-track { background: transparent; }
+        .console-body::-webkit-scrollbar-thumb { background-color: var(--primary-glow); border-radius: 3px; }
+
+        input[type="text"] {
+            background: transparent;
+            border: none;
+            color: var(--primary-glow);
+            outline: none;
+            text-shadow: 0 0 5px var(--primary-glow);
+            width: 100%;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        /* Level Tracker */
+        #levels-tracker {
+            position: relative;
+        }
+        #levels-tracker::before {
+            content: '';
+            position: absolute;
+            left: 1.5rem;
+            right: 1.5rem;
+            top: 50%;
+            height: 2px;
+            background-color: var(--border);
+            transform: translateY(-1px);
+            z-index: 0;
+        }
+        .level-icon {
+            border: 2px solid var(--border);
+            background-color: var(--background);
+            color: var(--border);
+            transition: all 0.3s ease;
+            z-index: 1;
+        }
+        .level-icon.completed {
+            border-color: var(--primary-glow);
+            color: var(--primary-glow);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+        .level-icon.current {
+            border-color: var(--secondary-glow);
+            color: var(--secondary-glow);
+            box-shadow: 0 0 20px var(--secondary-glow);
+            animation: pulse-glow 2s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px var(--secondary-glow); }
+            50% { box-shadow: 0 0 25px var(--secondary-glow); }
+        }
+
+        .success-animation {
+            animation: success-glow 0.8s ease-out;
+        }
+
+        @keyframes success-glow {
+          0%, 100% {
+            box-shadow: 0 0 30px rgba(0, 230, 118, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.2);
+            transform: scale(1);
+          }
+          50% {
+            box-shadow: 0 0 50px rgba(0, 230, 118, 0.9), inset 0 0 30px rgba(0, 255, 255, 0.6);
+            transform: scale(1.01);
+          }
+        }
+
+        .fail-animation {
+            animation: fail-shake 0.5s ease-in-out;
+        }
+        @keyframes fail-shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+        
+        .hint-btn {
+            background-color: rgba(0, 255, 255, 0.1);
+            border: 1px solid var(--secondary-glow);
+            color: var(--secondary-glow);
+            text-shadow: 0 0 5px var(--secondary-glow);
+        }
+         .hint-btn:hover {
+            background-color: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 10px var(--secondary-glow);
+        }
+
+        /* Final win animations */
+        @keyframes final-win-fade-in {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .final-win-animation {
+            animation: final-win-fade-in 1s ease-out forwards;
+        }
+
+        @keyframes title-glow-reveal {
+            0% { text-shadow: none; color: transparent; opacity: 0; }
+            50% { text-shadow: 0 0 5px var(--secondary-glow), 0 0 10px var(--secondary-glow); color: var(--secondary-glow); opacity: 0.8; }
+            100% { text-shadow: 0 0 10px var(--secondary-glow), 0 0 20px var(--secondary-glow); color: var(--secondary-glow); opacity: 1; }
+        }
+        .title-animation {
+            animation: title-glow-reveal 2s ease-out 0.5s forwards;
+            color: transparent; /* Start as transparent */
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center min-h-screen">
+    <div class="w-full max-w-5xl mx-auto">
+        <header class="text-center mb-6">
+            <h1 class="text-4xl md:text-5xl font-bold tracking-widest" style="font-family: 'VT323', monospace;">PASSWORD CRACKDOWN</h1>
+            <p class="text-lg md:text-xl mt-1 text-gray-400" style="text-shadow: none;">Forensic Hunt // Round 2</p>
+        </header>
+
+        <!-- Level Tracker -->
+        <div id="levels-tracker" class="flex justify-between items-center w-full max-w-2xl mx-auto mb-6">
+            <!-- Level icons will be dynamically inserted here -->
+        </div>
+
+        <main id="game-container" class="cyber-console">
+            <div class="console-header flex items-center justify-between p-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                    <span class="w-3 h-3 bg-yellow-500 rounded-full"></span>
+                    <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                </div>
+                <span class="console-title text-xl">DECRYPTION_CONSOLE_V2.5</span>
+                <button id="hint-button" class="hint-btn px-3 py-1 rounded text-sm transition">HINT</button>
+            </div>
+            <div id="terminal-body" class="console-body p-4 text-base">
+                <!-- Game content will be dynamically inserted here -->
+            </div>
+            <div class="p-2 border-t border-t-[#30363d]">
+                <div class="flex items-center">
+                    <span class="text-cyan-400 mr-2 text-lg">&gt;</span>
+                    <form id="answer-form" class="flex-grow">
+                        <input type="text" id="answer-input" class="text-lg" autocomplete="off" spellcheck="false" placeholder="Enter password and press Enter...">
+                    </form>
+                </div>
+            </div>
+        </main>
+        
+        <div id="congrats-screen" class="hidden text-center p-8 cyber-console">
+             <h2 class="text-5xl font-bold mb-4 text-cyan-400" style="font-family: 'VT323', monospace;">MISSION COMPLETE</h2>
+             <p class="text-2xl mb-6">Congratulations! You have been selected for the next round.</p>
+             <p class="text-xl">Your next set of instructions will be provided shortly.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const terminalBody = document.getElementById('terminal-body');
+            const answerForm = document.getElementById('answer-form');
+            const answerInput = document.getElementById('answer-input');
+            const gameContainer = document.getElementById('game-container');
+            const congratsScreen = document.getElementById('congrats-screen');
+            const levelsTracker = document.getElementById('levels-tracker');
+            const hintButton = document.getElementById('hint-button');
+            
+            let currentLevel = 0;
+            let hintShownForLevel = false;
+
+            const levels = [
+                {
+                    clue: "A partial memory dump was recovered. It contains these hexadecimal values: <span class='text-yellow-300 font-bold'>0x70 0x61 0x73 0x73 0x77 0x6F 0x72 0x64</span>. This must be the key.",
+                    hint: "Hexadecimal values can represent ASCII characters. Find a converter online to see the text.",
+                    answer: "password"
+                },
+                {
+                    clue: "Encrypted message from an old Roman general: 'KHOOR'. The key is 3.",
+                    hint: "This is a Caesar cipher. Shift each letter backwards by 3.",
+                    answer: "hello"
+                },
+                {
+                    clue: "Data packet intercepted. It's encoded in Base64: <span class='text-yellow-300 font-bold'>ZXZlbnQyMDI1</span>",
+                    hint: "This is a common web encoding. You can find online tools to decode it.",
+                    answer: "event2025"
+                },
+                {
+                    clue: "I have no voice, but I can tell you stories. I have no body, but I can hold a world of information. I can be public or private. What am I?",
+                    hint: "Think about where large amounts of structured data are stored and retrieved from.",
+                    answer: "database"
+                },
+                {
+                    clue: "A faint, repeating signal was intercepted from an old submarine telegraph. It beeps: <span class='text-yellow-300 font-bold'>... . -.-. ..- .-. .. - -.--</span>",
+                    hint: "This is a form of dot-and-dash communication invented by Samuel Morse.",
+                    answer: "security"
+                },
+                {
+                    clue: `This image represents a common social engineering attack. What is it?<br><div class="flex justify-center mt-4"><img src="https://placehold.co/400x150/0d1117/00e676?text=pH+%2B+%F0%9F%8E%A3" alt="Image puzzle" class="rounded-lg border-2 border-cyan-500/50"></div>`,
+                    hint: "Combine the sounds of the two symbols. The first represents a scientific scale, the second is a popular hobby.",
+                    answer: "phishing"
+                },
+                {
+                    clue: "Found a legacy MD5 hash in the database: <span class='text-yellow-300 font-bold'>21232f297a57a5a743894a0e4a801fc3</span>",
+                    hint: "This type of hash isn't reversible, but tables for common inputs exist. Search for this hash value.",
+                    answer: "admin"
+                },
+                {
+                    clue: `We've intercepted a server's access log. A developer seems to have left a backdoor key in a debug parameter. Find it.<br><pre class='mt-2 p-2 bg-gray-900 rounded text-sm text-left whitespace-pre-wrap'>127.0.0.1 - - [10/Sep/2025:11:40:22 +0530] "GET /index.html HTTP/1.1" 200 3512
+127.0.0.1 - - [10/Sep/2025:11:40:25 +0530] "GET /css/style.css HTTP/1.1" 200 1024
+127.0.0.1 - - [10/Sep/2025:11:40:31 +0530] "GET /login.php?user=guest&debug_key=<span class='text-yellow-300'>c0nGr4t5</span> HTTP/1.1" 200 1530
+127.0.0.1 - - [10/Sep/2025:11:40:35 +0530] "POST /login.php HTTP/1.1" 401 500</pre>`,
+                    hint: "Access logs show requests made to a server. Look for unusual URL parameters that might contain sensitive information.",
+                    answer: "c0ngr4t5"
+                }
+            ];
+            
+            hintButton.addEventListener('click', () => {
+                if (!hintShownForLevel) {
+                    typeLine(`<span class='text-cyan-300'>[HINT]: ${levels[currentLevel].hint}</span>`);
+                    hintShownForLevel = true;
+                }
+            });
+
+            function initializeLevelsTracker() {
+                levelsTracker.innerHTML = '';
+                levels.forEach((_, index) => {
+                    const iconContainer = document.createElement('div');
+                    iconContainer.className = 'level-icon w-12 h-12 rounded-full flex items-center justify-center';
+                    iconContainer.innerHTML = `<span class="text-2xl font-bold">${index + 1}</span>`;
+                    levelsTracker.appendChild(iconContainer);
+                });
+                updateLevelsTracker();
+            }
+
+            function updateLevelsTracker() {
+                const icons = levelsTracker.children;
+                for (let i = 0; i < icons.length; i++) {
+                    icons[i].classList.remove('completed', 'current');
+                    if (i < currentLevel) {
+                        icons[i].classList.add('completed');
+                    } else if (i === currentLevel) {
+                        icons[i].classList.add('current');
+                    }
+                }
+            }
+            
+            function scrollToBottom() {
+                terminalBody.scrollTop = terminalBody.scrollHeight;
+            }
+
+            function typeLine(text, callback) {
+                const p = document.createElement('p');
+                p.classList.add('mb-2');
+                p.innerHTML = text;
+                terminalBody.appendChild(p);
+                scrollToBottom();
+                if (callback) callback();
+            }
+
+            function loadLevel(levelIndex) {
+                terminalBody.innerHTML = '';
+                hintShownForLevel = false;
+                const level = levels[levelIndex];
+                
+                typeLine(`--- LOADING SECURITY CHALLENGE ${levelIndex + 1} OF ${levels.length} ---`);
+                setTimeout(() => {
+                    typeLine(`[Clue]: ${level.clue}`);
+                    answerInput.value = '';
+                    answerInput.focus();
+                }, 500);
+                 updateLevelsTracker();
+            }
+
+            function showSuccess() {
+                gameContainer.classList.add('success-animation');
+                setTimeout(() => gameContainer.classList.remove('success-animation'), 800);
+
+                currentLevel++;
+                if (currentLevel >= levels.length) {
+                    gameContainer.classList.add('hidden');
+                    
+                    // Trigger final win animations
+                    congratsScreen.classList.add('final-win-animation');
+                    congratsScreen.querySelector('h2').classList.add('title-animation');
+                    congratsScreen.classList.remove('hidden');
+
+                } else {
+                    typeLine("<span class='text-green-300'>[SUCCESS]</span> Access to next level granted.");
+                    setTimeout(() => {
+                        loadLevel(currentLevel);
+                    }, 1500);
+                }
+            }
+
+            function showFailure() {
+                 typeLine("<span class='text-red-500'>[FAILURE]</span> Incorrect password. System integrity compromised. Retrying...");
+                 gameContainer.classList.add('fail-animation');
+                 setTimeout(() => gameContainer.classList.remove('fail-animation'), 500);
+                 answerInput.value = '';
+            }
+
+            answerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!answerInput.value) return;
+                const userAnswer = answerInput.value.trim().toLowerCase();
+                const correctAnswer = levels[currentLevel].answer.toLowerCase();
+                typeLine(`<span class='text-gray-400'>> ${userAnswer}</span>`);
+
+                if (userAnswer === correctAnswer) {
+                    showSuccess();
+                } else {
+                    showFailure();
+                }
+            });
+            
+            initializeLevelsTracker();
+            loadLevel(currentLevel);
+        });
+    </script>
+</body>
+</html>
+
