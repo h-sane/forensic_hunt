@@ -267,7 +267,21 @@
                     answer: "security"
                 },
                 {
-                    clue: `This image represents a common social engineering attack. What is it?<br><div class="flex justify-center mt-4"><img src="https://placehold.co/400x150/0d1117/00e676?text=pH+%2B+%F0%9F%8E%A3" alt="Image puzzle" class="rounded-lg border-2 border-cyan-500/50"></div>`,
+                    clue: `This image represents a common social engineering attack. What is it?<br><div class="flex justify-center mt-4">
+                        <svg width="400" height="150" viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" class="rounded-lg border-2 border-cyan-500/50 bg-gray-900/50 p-2">
+                            <style>
+                                .puzzle-text { font-family: 'VT323', monospace; font-size: 60px; fill: var(--primary-glow); text-shadow: 0 0 5px var(--primary-glow); }
+                                .plus-sign { font-family: 'Roboto Mono', monospace; font-size: 50px; fill: var(--secondary-glow); }
+                            </style>
+                            <text x="50" y="95" class="puzzle-text">pH</text>
+                            <text x="160" y="95" class="plus-sign">+</text>
+                            <g transform="translate(250, 20)">
+                                <path d="M 0 110 Q 80 120 120 0" stroke="var(--primary-glow)" stroke-width="4" fill="none" />
+                                <line x1="120" y1="0" x2="120" y2="80" stroke="var(--border)" stroke-width="2" />
+                                <path d="M 120 80 C 120 90, 110 90, 110 80" stroke="var(--primary-glow)" stroke-width="4" fill="none" stroke-linecap="round"/>
+                            </g>
+                        </svg>
+                    </div>`,
                     hint: "Combine the sounds of the two symbols. The first represents a scientific scale, the second is a popular hobby.",
                     answer: "phishing"
                 },
@@ -285,9 +299,9 @@
                     answer: "c0ngr4t5"
                 },
                 {
-                    clue: `Final security layer is active. The key is hidden in plain sight within the asset's metadata. Analyze the image source.<br><div class="flex justify-center mt-4"><img src="https://placehold.co/400x150/0d1117/00ffff?text=INSPECT+METADATA" alt="Final Puzzle" class="rounded-lg border-2 border-cyan-500/50" data-secret="thefinalkey"></div>`,
-                    hint: "Web browsers have developer tools. Right-click the image and 'Inspect' it to view the underlying HTML code. The answer is in a custom attribute.",
-                    answer: "thefinalkey"
+                    clue: "An agent left a cryptic message about their ID. 'I am a three-digit number. My tens digit is five more than my ones digit. My hundreds digit is eight less than my tens digit.' What is the agent's ID?",
+                    hint: "Pothum hints lam.",
+                    answer: "194"
                 }
             ];
             
@@ -418,6 +432,11 @@
     </script>
 </body>
 </html>
+
+
+
+
+
 
 
 
